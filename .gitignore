@@ -76,3 +76,8 @@
 /.flutter-plugins-dependencies
 /ios/Flutter/Flutter.podspec
 /pubspec.lock
+
+# App Store Connect secrets
+.env
+env
+*.p8
