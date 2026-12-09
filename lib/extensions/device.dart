@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:sizer/sizer.dart';
-import 'package:sizer/sizer.dart' as sizer;
 
 extension BuildContextX on BuildContext {
-  DeviceType get deviceType => Device.screenType == sizer.ScreenType.mobile
-      ? DeviceType.mobile
-      : DeviceType.tablet;
+  DeviceType get deviceType {
+    final shortestSide = MediaQuery.sizeOf(this).shortestSide;
+    return shortestSide <= 599 ? DeviceType.mobile : DeviceType.tablet;
+  }
 
-  Orientation get deviceOrientation => sizer.Device.orientation;
+  Orientation get deviceOrientation => MediaQuery.orientationOf(this);
 }
 
 extension DeviceTypeX on DeviceType {
@@ -25,18 +24,4 @@ extension OrientationX on Orientation {
 enum DeviceType {
   mobile,
   tablet,
-}
-
-class DeviceTypeContainer extends StatelessWidget {
-  final Widget child;
-
-  const DeviceTypeContainer({
-    super.key,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Sizer(builder: (_, __, ___) => child);
-  }
 }
