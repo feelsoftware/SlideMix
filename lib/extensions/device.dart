@@ -7,6 +7,16 @@ extension BuildContextX on BuildContext {
   }
 
   Orientation get deviceOrientation => MediaQuery.orientationOf(this);
+
+  double get duoRightPanelWidth {
+    final padding = MediaQuery.paddingOf(this);
+    if (padding.right >= 65 && padding.left < 20) {
+      return padding.right;
+    }
+    return 0;
+  }
+
+  bool get hasDuoRightPanel => duoRightPanelWidth > 0;
 }
 
 extension DeviceTypeX on DeviceType {
