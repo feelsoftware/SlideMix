@@ -20,6 +20,7 @@ class MoviesList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const padding = 16.0;
+    final bottomPadding = MediaQuery.paddingOf(context).bottom;
     final spanCount = context.deviceType.isMobile ? 2 : 3;
     const itemRatio = 150.0 / 175.0;
 
@@ -31,9 +32,11 @@ class MoviesList extends StatelessWidget {
         childAspectRatio: itemRatio,
       ),
       itemCount: movies.length + 1,
-      padding: const EdgeInsets.symmetric(
-        horizontal: padding * 2,
-        vertical: padding,
+      padding: EdgeInsets.only(
+        left: padding * 2,
+        right: padding * 2,
+        top: padding,
+        bottom: padding + bottomPadding,
       ),
       itemBuilder: (BuildContext context, int index) {
         if (index == 0) {

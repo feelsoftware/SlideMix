@@ -167,6 +167,7 @@ class _CreationScreenState extends State<CreationScreen> {
                 children: <Widget>[
                   SafeArea(
                     top: false,
+                    bottom: false,
                     child: Stack(
                       children: <Widget>[
                         CreationList(
@@ -178,7 +179,9 @@ class _CreationScreenState extends State<CreationScreen> {
                         ),
                         if (!hasDuoPanel)
                           Padding(
-                            padding: const EdgeInsets.only(bottom: 32),
+                            padding: EdgeInsets.only(
+                              bottom: 32 + MediaQuery.paddingOf(context).bottom,
+                            ),
                             child: Align(
                               alignment: Alignment.bottomCenter,
                               child: FractionallySizedBox(

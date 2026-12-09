@@ -55,6 +55,7 @@ class _MoviesScreenState extends State<MoviesScreen> {
         ),
         body: SafeArea(
           top: false,
+          bottom: false,
           child: BlocBuilder<MoviesBloc, MoviesState>(
             builder: (context, state) {
               return MoviesList(
