@@ -32,25 +32,28 @@ class _MoviesScreenState extends State<MoviesScreen> {
         rightIcon: Image.asset("assets/images/ic_create_movie_small.png"),
         onRightIconTapped: () => Navigator.of(context).push(CreationScreen.route()),
       ),
-      body: BlocBuilder<MoviesBloc, MoviesState>(
-        builder: (context, state) {
-          return MoviesList(
-            state.movies,
-            onMovieTap: (movie) {
-              if (movie.isDraft) {
-                Navigator.of(context).push(CreationScreen.route(draftMovie: movie));
-              } else {
-                Navigator.of(context).push(PreviewScreen.route(movie));
-              }
-            },
-            onToggleFavouriteTap: (movie) {
-              BlocProvider.of<MoviesBloc>(context).toggleFavourite(movie);
-            },
-            onCreateMovieTap: () {
-              Navigator.of(context).push(CreationScreen.route());
-            },
-          );
-        },
+      body: SafeArea(
+        top: false,
+        child: BlocBuilder<MoviesBloc, MoviesState>(
+          builder: (context, state) {
+            return MoviesList(
+              state.movies,
+              onMovieTap: (movie) {
+                if (movie.isDraft) {
+                  Navigator.of(context).push(CreationScreen.route(draftMovie: movie));
+                } else {
+                  Navigator.of(context).push(PreviewScreen.route(movie));
+                }
+              },
+              onToggleFavouriteTap: (movie) {
+                BlocProvider.of<MoviesBloc>(context).toggleFavourite(movie);
+              },
+              onCreateMovieTap: () {
+                Navigator.of(context).push(CreationScreen.route());
+              },
+            );
+          },
+        ),
       ),
     );
   }

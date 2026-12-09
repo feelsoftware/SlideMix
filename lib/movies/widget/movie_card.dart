@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:slidemix/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:slidemix/file_manager.dart';
@@ -25,7 +27,10 @@ class MovieCard extends StatelessWidget {
       builder: (BuildContext context, BoxConstraints constraints) {
         const padding = 8.0;
         const radius = 8.0;
-        final imageSize = constraints.maxWidth - padding * 2;
+        final imageSize = math.max(
+          0.0,
+          math.min(constraints.maxWidth - padding * 2, constraints.maxHeight - 46),
+        );
 
         return InkWell(
           onTap: () => onTap(movie),

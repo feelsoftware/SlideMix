@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
@@ -14,9 +13,8 @@ class SetDurationDialog extends StatefulWidget {
       context: context,
       isScrollControlled: true,
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height -
-            // ignore: deprecated_member_use
-            MediaQueryData.fromView(window).padding.top -
+        maxHeight: MediaQuery.sizeOf(context).height -
+            MediaQuery.paddingOf(context).top -
             64,
       ),
       builder: (_) => SetDurationDialog._(

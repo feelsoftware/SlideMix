@@ -131,7 +131,11 @@ class _CreationScreenState extends State<CreationScreen> {
             ),
             body: Stack(
               children: <Widget>[
-                CreationList(
+                SafeArea(
+                  top: false,
+                  child: Stack(
+                    children: <Widget>[
+                      CreationList(
                   state.media,
                   onAddMedia: () => _pickMedia(),
                   onDeleteMedia: (media) {
@@ -182,6 +186,9 @@ class _CreationScreenState extends State<CreationScreen> {
                         backgroundColor: AppColors.background,
                       ),
                     ),
+                  ),
+                ),
+                    ],
                   ),
                 ),
                 if (state.isLoading)
