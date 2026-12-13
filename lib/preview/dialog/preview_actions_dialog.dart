@@ -24,6 +24,21 @@ class PreviewActionsDialog extends StatelessWidget {
         ),
       );
 
+  static Future<void> deleteMovie(BuildContext context, Movie movie) async {
+    final result = await DeletePreviewDialog.show(context, movie);
+    if (result == null || result == DeletePreviewResult.cancel) {
+      // Dismissed
+      return;
+    }
+    // ignore: use_build_context_synchronously
+    if (!context.mounted) return;
+
+    final route = await BlocProvider.of<PreviewBloc>(context).delete(movie);
+    // ignore: use_build_context_synchronously
+    if (!context.mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(route, (_) => false);
+  }
+
   final Movie movie;
 
   const PreviewActionsDialog._({
@@ -48,20 +63,7 @@ class PreviewActionsDialog extends StatelessWidget {
             title: Text(AppLocalizations.of(context).previewActionShare),
           ),
           ListTile(
-            onTap: () async {
-              final result = await DeletePreviewDialog.show(context, movie);
-              if (result == null || result == DeletePreviewResult.cancel) {
-                // Dismissed
-                return;
-              }
-              // ignore: use_build_context_synchronously
-              if (!context.mounted) return;
-
-              final route = await BlocProvider.of<PreviewBloc>(context).delete(movie);
-              // ignore: use_build_context_synchronously
-              if (!context.mounted) return;
-              Navigator.of(context).pushAndRemoveUntil(route, (_) => false);
-            },
+            onTap: () => deleteMovie(context, movie),
             leading: const Icon(
               Icons.delete_forever,
               size: 24,

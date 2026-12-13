@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:slidemix/creator/slideshow_orientation.dart';
 import 'package:slidemix/localizations.dart';
@@ -13,9 +11,8 @@ class PickOrientationDialog extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height -
-            // ignore: deprecated_member_use
-            MediaQueryData.fromView(window).padding.top -
+        maxHeight: MediaQuery.sizeOf(context).height -
+            MediaQuery.paddingOf(context).top -
             64,
       ),
       builder: (_) => PickOrientationDialog._(selectedOrientation),

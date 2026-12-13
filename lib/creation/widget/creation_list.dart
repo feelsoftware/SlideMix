@@ -18,6 +18,7 @@ class CreationList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const padding = 16.0;
+    final bottomPadding = MediaQuery.paddingOf(context).bottom;
     final spanCount = context.deviceType.isMobile ? 2 : 3;
 
     return GridView.builder(
@@ -26,11 +27,11 @@ class CreationList extends StatelessWidget {
         mainAxisSpacing: padding,
         crossAxisSpacing: padding,
       ),
-      padding: const EdgeInsets.only(
+      padding: EdgeInsets.only(
         left: padding * 2,
         right: padding * 2,
         top: padding,
-        bottom: padding * 6,
+        bottom: padding * 6 + bottomPadding,
       ),
       itemCount: media.length + 1,
       itemBuilder: (BuildContext context, int index) {

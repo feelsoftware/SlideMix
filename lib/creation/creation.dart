@@ -11,12 +11,14 @@ import 'package:slidemix/creation/dialog/creation_leave_dialog.dart';
 import 'package:slidemix/creation/widget/creation_list.dart';
 import 'package:slidemix/creation/widget/creation_loading.dart';
 import 'package:slidemix/creator/slideshow_creator.dart';
+import 'package:slidemix/extensions/device.dart';
 import 'package:slidemix/localizations.dart';
 import 'package:slidemix/logger.dart';
 import 'package:slidemix/movies/data/movie.dart';
 import 'package:slidemix/navigation.dart';
 import 'package:slidemix/preview/preview.dart';
 import 'package:slidemix/widget/button.dart';
+import 'package:slidemix/widget/duo_panel.dart';
 import 'package:slidemix/widget/toolbar.dart';
 
 class CreationScreen extends StatefulWidget {
@@ -122,78 +124,130 @@ class _CreationScreenState extends State<CreationScreen> {
       },
       child: BlocBuilder<CreationBloc, CreationState>(
         builder: (context, state) {
-          return Scaffold(
-            appBar: Toolbar(
-              leftIcon: const Icon(Icons.close),
-              onLeftIconTapped: () => Navigator.of(context).maybePop(),
-              rightIcon: const Icon(Icons.settings),
-              onRightIconTapped: () => _openSettings(),
-            ),
-            body: Stack(
-              children: <Widget>[
-                CreationList(
-                  state.media,
-                  onAddMedia: () => _pickMedia(),
-                  onDeleteMedia: (media) {
-                    BlocProvider.of<CreationBloc>(context).deleteMedia(media);
-                  },
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 32),
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: FractionallySizedBox(
-                      widthFactor: 0.5,
-                      child: PrimaryButton(
-                        AppLocalizations.of(context).createMovie,
-                        onPressed: () async {
-                          Movie movie;
-                          try {
-                            movie = await BlocProvider.of<CreationBloc>(context)
-                                .createMovie();
-                          } on CancellationException {
-                            return;
-                          } catch (ex) {
-                            if (!mounted) return;
-                            final snackBar = SnackBar(
-                              content: Text(ex.toString()),
-                              backgroundColor: AppColors.error,
-                            );
-                            ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                            return;
-                          } finally {
-                            if (mounted) CancelCreationDialog.dismiss(context);
-                          }
+          final hasDuoPanel = context.hasDuoRightPanel;
 
-                          if (!mounted) return;
-                          Navigator.of(context).pushAndRemoveUntil(
-                              PreviewScreen.route(movie), (_) => false);
-                        },
-                        isEnabled: state.isCreationAllowed,
-                        onPressedButDisabled: () {
-                          Logger.d('"create" pressed, but not enough media');
-                          final snackBar = SnackBar(
-                              content: Text(
-                            AppLocalizations.of(context).notEnoughMediaToCreateMovie(
-                                state.minMediaCountToProceed),
-                          ));
-                          ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                        },
-                        backgroundColor: AppColors.background,
-                      ),
+          return DuoPanelScaffold(
+            topAction: DuoPanelButton(
+              icon: Icons.close,
+              label: MaterialLocalizations.of(context).closeButtonLabel,
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
+            actions: [
+              DuoPanelButton(
+                icon: Icons.add_photo_alternate_outlined,
+                label: AppLocalizations.of(context).pickMediaDialogTitle,
+                onPressed: () => _pickMedia(),
+              ),
+              DuoPanelButton(
+                icon: Icons.settings,
+                label: AppLocalizations.of(context).changeCreationSettingsDialogTitle,
+                onPressed: () => _openSettings(),
+              ),
+              DuoPanelButton(
+                icon: Icons.movie_creation_outlined,
+                label: AppLocalizations.of(context).createMovie,
+                iconColor: AppColors.background,
+                labelColor: AppColors.background,
+                backgroundColor:
+                    state.isCreationAllowed ? AppColors.primary : Colors.transparent,
+                isEnabled: state.isCreationAllowed,
+                onPressed: _createMovie,
+                onPressedButDisabled: () => _onCreateMovieDisabled(state),
+              ),
+            ],
+            child: Scaffold(
+              appBar: Toolbar(
+                leftIcon: hasDuoPanel ? null : const Icon(Icons.close),
+                onLeftIconTapped:
+                    hasDuoPanel ? null : () => Navigator.of(context).maybePop(),
+                rightIcon: hasDuoPanel ? null : const Icon(Icons.settings),
+                onRightIconTapped: hasDuoPanel ? null : () => _openSettings(),
+              ),
+              body: Stack(
+                children: <Widget>[
+                  SafeArea(
+                    top: false,
+                    bottom: false,
+                    child: Stack(
+                      children: <Widget>[
+                        CreationList(
+                          state.media,
+                          onAddMedia: () => _pickMedia(),
+                          onDeleteMedia: (media) {
+                            BlocProvider.of<CreationBloc>(context).deleteMedia(media);
+                          },
+                        ),
+                        if (!hasDuoPanel)
+                          Padding(
+                            padding: EdgeInsets.only(
+                              bottom: 32 + MediaQuery.paddingOf(context).bottom,
+                            ),
+                            child: Align(
+                              alignment: Alignment.bottomCenter,
+                              child: FractionallySizedBox(
+                                widthFactor: 0.5,
+                                child: PrimaryButton(
+                                  AppLocalizations.of(context).createMovie,
+                                  onPressed: _createMovie,
+                                  isEnabled: state.isCreationAllowed,
+                                  onPressedButDisabled: () =>
+                                      _onCreateMovieDisabled(state),
+                                  backgroundColor: AppColors.background,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-                ),
-                if (state.isLoading)
-                  CreationLoading(
-                    loadingProgress: state.loadingProgress,
-                    isInfiniteLoading: state.isInfiniteLoading,
-                  ),
-              ],
+                  if (state.isLoading)
+                    CreationLoading(
+                      loadingProgress: state.loadingProgress,
+                      isInfiniteLoading: state.isInfiniteLoading,
+                    ),
+                ],
+              ),
             ),
           );
         },
       ),
     );
+  }
+
+  Future<void> _createMovie() async {
+    Movie movie;
+    try {
+      movie = await BlocProvider.of<CreationBloc>(context).createMovie();
+    } on CancellationException {
+      return;
+    } catch (ex) {
+      if (!mounted) return;
+      final snackBar = SnackBar(
+        content: Text(ex.toString()),
+        backgroundColor: AppColors.error,
+      );
+      ScaffoldMessenger.of(context).showSnackBar(snackBar);
+      return;
+    } finally {
+      if (mounted) CancelCreationDialog.dismiss(context);
+    }
+
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      PreviewScreen.route(movie),
+      (_) => false,
+    );
+  }
+
+  void _onCreateMovieDisabled(CreationState state) {
+    Logger.d('"create" pressed, but not enough media');
+    final snackBar = SnackBar(
+      content: Text(
+        AppLocalizations.of(context).notEnoughMediaToCreateMovie(
+          state.minMediaCountToProceed,
+        ),
+      ),
+    );
+    ScaffoldMessenger.of(context).showSnackBar(snackBar);
   }
 }

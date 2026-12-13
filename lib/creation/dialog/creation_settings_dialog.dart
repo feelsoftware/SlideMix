@@ -1,7 +1,5 @@
 // ignore_for_file: use_build_context_synchronously
 
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:slidemix/creation/creation_bloc.dart';
@@ -20,9 +18,8 @@ class CreationSettingsDialog extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height -
-            // ignore: deprecated_member_use
-            MediaQueryData.fromView(window).padding.top -
+        maxHeight: MediaQuery.sizeOf(context).height -
+            MediaQuery.paddingOf(context).top -
             64,
       ),
       builder: (_) => const CreationSettingsDialog._(),

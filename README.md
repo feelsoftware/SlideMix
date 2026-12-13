@@ -59,3 +59,11 @@ Pick media from Gallery or Camera and apply different transactions.
 <img src="https://github.com/feelsoftware/SlideMix/raw/main/readme/android/preview/preview.webp" width="180" height="390" /> <img src="https://github.com/feelsoftware/SlideMix/raw/main/readme/android/preview/actions.webp" width="180" height="390" />&ensp;<img src="https://github.com/feelsoftware/SlideMix/raw/main/readme/ios/preview/preview.webp" width="180" height="390" /> <img src="https://github.com/feelsoftware/SlideMix/raw/main/readme/ios/preview/actions.webp" width="180" height="390" />
 
 Preview your generated movie. [Share](https://github.com/feelsoftware/SlideMix/blob/main/lib/preview/widget/preview_share_dialog.dart "Share") as a file.
+
+## 🚀 App Store Release Automation
+
+SlideMix uses [`app-store-release-cli`](https://github.com/vitoksmile/app-store-release-cli) to automate App Store Connect releases, TestFlight build linking, and multi-language store metadata synchronization.
+
+- 📖 **Complete Guide**: See [RELEASE.md](RELEASE.md)
+- 🤖 **Agent Instructions**: See [AGENTS.md](AGENTS.md)
+- 📝 **Store Copy (English & Ukrainian)**: [ios/app_store_metadata.csv](ios/app_store_metadata.csv)
